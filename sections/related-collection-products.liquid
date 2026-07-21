@@ -1,0 +1,21 @@
+{% assign source_collection = collection %}
+{% if source_collection == blank and product.collections.size > 0 %}
+  {% assign source_collection = product.collections.first %}
+{% endif %}
+
+{% if source_collection and source_collection.products_count > 1 %}
+  <div class="more-from-collection">
+    <h3>More from {{ source_collection.title }}</h3>
+    <div class="grid">
+      {% for p in source_collection.products limit: 8 %}
+        {% if p.id != product.id %}
+          <a href="{{ p.url }}">
+            {{ p.featured_image | image_url: width: 400 | image_tag: alt: p.title }}
+            <div>{{ p.title }}</div>
+            <div>{{ p.price | money_with_currency }}</div>
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}

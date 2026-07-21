@@ -1,0 +1,22 @@
+{
+  "name": "allstreet.com.au",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shopify theme for allstreet.com.au (allstreetstore.myshopify.com)",
+  "scripts": {
+    "dev": "shopify theme dev",
+    "pull": "shopify theme pull --live",
+    "push": "shopify theme push",
+    "push:unpublished": "shopify theme push --unpublished",
+    "check": "shopify theme check",
+    "share": "shopify theme share"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abewd/allstreet.com.au.git"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@shopify/cli": "^4.5.2"
+  }
+}

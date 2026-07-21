@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Shopify CLI
+.shopify/
+.shopifyignore
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*

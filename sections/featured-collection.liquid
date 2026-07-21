@@ -1,0 +1,163 @@
+{% comment %}
+  Homepage CTA — link to the GT-R registry page.
+  Do not use on the registry page itself (handle gt-r-registry): output is skipped there automatically.
+{% endcomment %}
+
+{%- liquid
+  assign skip_registry_cta = false
+  if request.page_type == 'page'
+    assign __ph = page.handle
+    if __ph == 'gt-r-registry' or __ph == 'gtr-registry'
+      assign skip_registry_cta = true
+    endif
+  endif
+-%}
+
+{%- unless skip_registry_cta -%}
+
+{%- comment -%}
+  If Online Store has a page with handle "gt-r-registry", its .url is always used (correct live URL).
+  Otherwise theme settings apply; legacy "/pages/gtr-registry" is rewritten when possible.
+{%- endcomment -%}
+{%- assign gt_page = pages['gt-r-registry'] -%}
+{%- unless gt_page.empty? -%}
+  {%- assign registry_href = gt_page.url -%}
+{%- else -%}
+  {%- if section.settings.link_url != blank -%}
+    {%- assign registry_href = section.settings.link_url | strip -%}
+  {%- elsif section.settings.link_page != blank -%}
+    {%- assign registry_href = section.settings.link_page.url -%}
+  {%- else -%}
+    {%- assign registry_href = '/pages/gt-r-registry' -%}
+  {%- endif -%}
+{%- endunless -%}
+{%- assign registry_href = registry_href | replace: '/pages/gtr-registry/', '/pages/gt-r-registry/' | replace: '/pages/gtr-registry', '/pages/gt-r-registry' -%}
+
+{%- if section.settings.divider -%}
+  <div class="section--divider">
+{%- endif -%}
+
+<div
+  id="gtr-registry-cta-{{ section.id }}"
+  class="gtr-registry-cta"
+  data-section-id="{{ section.id }}"
+>
+  <div class="page-width">
+    <div class="gtr-registry-cta__inner">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="gtr-registry-cta__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <a href="{{ registry_href }}" class="gtr-registry-cta__link">
+        <span class="gtr-registry-cta__label">{{ section.settings.button_label | escape }}</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+{%- if section.settings.divider -%}
+  </div>
+{%- endif -%}
+
+<style>
+  #gtr-registry-cta-{{ section.id }} .gtr-registry-cta__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: clamp(2rem, 5vw, 3.5rem) 1rem;
+  }
+  #gtr-registry-cta-{{ section.id }} .gtr-registry-cta__eyebrow {
+    margin: 0 0 1rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.45;
+    max-width: 28rem;
+    line-height: 1.5;
+    color: rgb(var(--color-foreground, 18 18 18));
+  }
+  #gtr-registry-cta-{{ section.id }} .gtr-registry-cta__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.85rem 2.5rem;
+    border: 1px solid rgba(var(--color-foreground, 18 18 18), 0.22);
+    border-radius: 2px;
+    background: transparent;
+    color: rgb(var(--color-foreground, 18 18 18));
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition:
+      color 0.25s ease,
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+    box-shadow: none;
+  }
+  #gtr-registry-cta-{{ section.id }} .gtr-registry-cta__link:hover {
+    background: rgb(var(--color-foreground, 18 18 18));
+    color: rgb(var(--color-background, 255 255 255));
+    border-color: rgb(var(--color-foreground, 18 18 18));
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+  }
+  #gtr-registry-cta-{{ section.id }} .gtr-registry-cta__link:focus-visible {
+    outline: 2px solid rgb(var(--color-foreground, 18 18 18));
+    outline-offset: 4px;
+  }
+</style>
+
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "GT-R registry CTA",
+  "class": "index-section",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "Official chassis records",
+      "info": "Optional line above the button. Leave blank to hide. This whole section is hidden on Pages handles gt-r-registry / gtr-registry — use GT-R registry browser on those pages."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "GT-R Registry"
+    },
+    {
+      "type": "text",
+      "id": "link_url",
+      "label": "Registry URL",
+      "default": "/pages/gt-r-registry",
+      "info": "Ignored when a page with handle gt-r-registry exists (Pages). Otherwise paste /pages/gt-r-registry — delete any /pages/gtr-registry typo."
+    },
+    {
+      "type": "page",
+      "id": "link_page",
+      "label": "Registry page (fallback)",
+      "info": "Only used when Registry URL above is empty."
+    },
+    {
+      "type": "checkbox",
+      "id": "divider",
+      "label": "Show section divider wrapper",
+      "default": false,
+      "info": "Matches themes that wrap sections in section--divider."
+    }
+  ],
+  "presets": [
+    {
+      "name": "GT-R registry CTA"
+    }
+  ]
+}
+{% endschema %}

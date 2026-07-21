@@ -1,0 +1,9 @@
+# Shopify theme development config for allstreet.com.au
+# Store: allstreetstore.myshopify.com (custom domain: allstreet.com.au)
+#
+# Live theme: AllStreet (#131767632049)
+# Prefer `npm run dev` for local preview (uses a development theme).
+# Use `npm run push:unpublished` to upload a draft, not the live theme.
+
+[environments.default]
+store = "allstreetstore.myshopify.com"

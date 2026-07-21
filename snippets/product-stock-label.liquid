@@ -1,0 +1,39 @@
+{% comment %}
+  Displays a stock-level label for a product card.
+  - 1-3 units left: red warning
+  - 4-5 units left: yellow warning
+  - more than 5 (or untracked/oversell-allowed inventory): "In Stock"
+  - sold out: red "Out of stock"
+
+  Arguments:
+  - product: product object
+{% endcomment %}
+
+{%- liquid
+  assign stock_total = 0
+  assign stock_always_available = false
+
+  for variant in product.variants
+    if variant.inventory_management == 'shopify'
+      if variant.inventory_policy == 'continue'
+        assign stock_always_available = true
+      elsif variant.inventory_quantity > 0
+        assign stock_total = stock_total | plus: variant.inventory_quantity
+      endif
+    elsif variant.available
+      assign stock_always_available = true
+    endif
+  endfor
+-%}
+
+{%- if product.available -%}
+  {%- if stock_always_available or stock_total > 5 -%}
+    <div class="grid-product__stock grid-product__stock--in-stock">In Stock</div>
+  {%- elsif stock_total >= 4 -%}
+    <div class="grid-product__stock grid-product__stock--medium">Only {{ stock_total }} left in stock</div>
+  {%- elsif stock_total >= 1 -%}
+    <div class="grid-product__stock grid-product__stock--low">Only {{ stock_total }} left in stock</div>
+  {%- endif -%}
+{%- else -%}
+  <div class="grid-product__stock grid-product__stock--low">Out of stock</div>
+{%- endif -%}
