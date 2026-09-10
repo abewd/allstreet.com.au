@@ -1,19 +1,40 @@
-{%- assign inventory_visible = false -%}
-{%- assign inventory_tier = '' -%}
-{%- if current_variant.inventory_management == 'shopify' -%}
-  {%- if current_variant.inventory_quantity <= 5 and current_variant.inventory_quantity >= 0 -%}
-    {%- assign inventory_visible = true -%}
-    {%- if current_variant.inventory_quantity <= 3 -%}
-      {%- assign inventory_tier = 'inventory--low' -%}
-    {%- else -%}
-      {%- assign inventory_tier = 'inventory--medium' -%}
-    {%- endif -%}
-  {%- endif -%}
-{%- endif -%}
-
 {%- liquid
-  if current_variant.inventory_quantity == 0 or current_variant.inventory_policy == 'continue'
-    assign inventory_visible = false
+  assign inventory_visible = false
+  assign inventory_tier = ''
+  assign hide_stock_label = false
+  assign display_qty = nil
+
+  unless current_variant.available
+    assign hide_stock_label = false
+  else
+    if current_variant.inventory_management == 'shopify'
+      if current_variant.inventory_quantity > 0
+        assign display_qty = current_variant.inventory_quantity
+      else
+        for variant in product.variants
+          if variant.inventory_management == 'shopify' and variant.inventory_quantity > 0
+            if display_qty == nil or variant.inventory_quantity < display_qty
+              assign display_qty = variant.inventory_quantity
+            endif
+          endif
+        endfor
+
+        if display_qty == nil
+          assign hide_stock_label = true
+        endif
+      endif
+    else
+      assign display_qty = 999
+    endif
+  endunless
+
+  if display_qty != nil and display_qty <= 5
+    assign inventory_visible = true
+    if display_qty <= 3
+      assign inventory_tier = 'inventory--low'
+    else
+      assign inventory_tier = 'inventory--medium'
+    endif
   endif
 
   assign show_incoming = false
@@ -22,7 +43,7 @@
   endif
 -%}
 
-<div class="product-block product-block--sales-point" {{ block.shopify_attributes }}>
+<div class="product-block product-block--sales-point{% if hide_stock_label %} hide{% endif %}" {{ block.shopify_attributes }}>
   <ul class="sales-points">
     <li class="sales-point">
       <span class="icon-and-text{% unless current_variant.available %} inventory--low{% else %}{% if inventory_visible == true %} {{ inventory_tier }}{% endif %}{% endunless %}">
@@ -30,12 +51,10 @@
         <span data-product-inventory data-threshold="{{ block.settings.inventory_threshold }}">
           {%- unless current_variant.available -%}
             {{ 'products.product.out_of_stock_label' | t }}
+          {%- elsif inventory_visible -%}
+            {{ 'products.product.stock_label' | t: count: display_qty }}
           {%- else -%}
-            {%- if inventory_visible -%}
-              {{ 'products.product.stock_label' | t: count: current_variant.inventory_quantity }}
-            {%- else -%}
-              {{ 'products.product.in_stock_label' | t }}
-            {%- endif -%}
+            {{ 'products.product.in_stock_label' | t }}
           {%- endunless -%}
         </span>
       </span>

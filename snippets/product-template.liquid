@@ -133,6 +133,8 @@
               {%- endif -%}
             </div>
 
+            {%- render 'product-stock-label', product: product -%}
+
             <div data-product-blocks>
               {%- capture form_id -%}AddToCartForm-{{ section_id }}-{{ product.id }}{%- endcapture -%}
               {%- for block in blocks -%}

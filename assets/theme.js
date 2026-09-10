@@ -4803,11 +4803,41 @@ lazySizesConfig.expFactor = 4;
     };
   })();
   
+  theme.buildStockLabel = function(product) {
+    var minPositive = null;
+    var variants = product.variants || [];
+
+    variants.forEach(function(variant) {
+      if (variant.inventory_management === 'shopify' && variant.inventory_quantity > 0) {
+        if (minPositive === null || variant.inventory_quantity < minPositive) {
+          minPositive = variant.inventory_quantity;
+        }
+      }
+    });
+
+    var baseStyle = 'margin-top:6px;font-size:13px;font-weight:600;';
+
+    if (product.available === false) {
+      return `<div class="grid-product__stock grid-product__stock--low" style="${baseStyle}color:#d0021b;">Out of stock</div>`;
+    }
+
+    if (minPositive >= 1 && minPositive <= 3) {
+      return `<div class="grid-product__stock grid-product__stock--low" style="${baseStyle}color:#d0021b;">Only ${minPositive} left in stock</div>`;
+    }
+
+    if (minPositive >= 4 && minPositive <= 5) {
+      return `<div class="grid-product__stock grid-product__stock--medium" style="${baseStyle}color:#c98a00;">Only ${minPositive} left in stock</div>`;
+    }
+
+    return `<div class="grid-product__stock grid-product__stock--in-stock" style="${baseStyle}color:#1a7f37;">In Stock</div>`;
+  };
+
   theme.buildProductGridItem = function(items, gridWidth, rowOf, imageSize) {
     var output = '';
-  
+
     items.forEach(product => {
       var image = theme.buildProductImage(product, imageSize);
+      var stockLabel = theme.buildStockLabel(product);
       var markup = `
         <div class="grid__item grid-product ${gridWidth} aos-animate" data-aos="row-of-${rowOf}">
           <div class="grid-product__content">
@@ -4817,15 +4847,16 @@ lazySizesConfig.expFactor = 4;
               </div>
               <div class="grid-product__meta">
                 <div class="grid-product__title">${product.title}</div>
+                ${stockLabel}
               </div>
             </a>
           </div>
         </div>
       `;
-  
+
       output += markup;
     });
-  
+
     return output;
   }
   
@@ -6897,23 +6928,16 @@ lazySizesConfig.expFactor = 4;
       updateInventory: function(evt) {
         var variant = evt.detail.variant;
   
-        // Hide stock if no inventory management or policy is continue
-        if (!variant || !variant.inventory_management || variant.inventory_policy === 'continue') {
+        // Hide stock if no inventory management
+        if (!variant || !variant.inventory_management) {
           this.toggleInventoryQuantity(variant, false);
           this.toggleIncomingInventory(false);
           return;
         }
-  
+
         if (variant.inventory_management === 'shopify' && window.inventories && window.inventories[this.productId]) {
           var variantInventoryObject = window.inventories[this.productId][variant.id];
-  
-          // Hide stock if policy is continue
-          if (variantInventoryObject.policy === 'continue') {
-            this.toggleInventoryQuantity(variant, false);
-            this.toggleIncomingInventory(false);
-            return;
-          }
-  
+
           var quantity = variantInventoryObject.quantity;
           var showInventory = true;
           var showIncomingInventory = false;
@@ -6949,26 +6973,49 @@ lazySizesConfig.expFactor = 4;
         if (!this.settings.inventory) {
           show = false;
         }
-  
+
         var el = this.container.querySelector(this.selectors.inventory);
         var salesPoint = el.closest('.product-block');
-  
+
         var quantity = parseInt(qty);
+        var displayQty = quantity;
+        var hideForOversell = false;
+
+        if (variant && variant.available && !isNaN(quantity) && quantity <= 0) {
+          var minPositive = null;
+          var productInventory = window.inventories && window.inventories[this.productId];
+
+          if (productInventory) {
+            Object.keys(productInventory).forEach(function(variantId) {
+              var variantQuantity = parseInt(productInventory[variantId].quantity);
+              if (!isNaN(variantQuantity) && variantQuantity > 0 && (minPositive === null || variantQuantity < minPositive)) {
+                minPositive = variantQuantity;
+              }
+            });
+          }
+
+          if (minPositive !== null) {
+            displayQty = minPositive;
+          } else {
+            hideForOversell = true;
+          }
+        }
+
         el.parentNode.classList.remove('inventory--low', 'inventory--medium');
         if (variant && !variant.available) {
           el.parentNode.classList.add('inventory--low');
           el.textContent = theme.strings.outOfStockLabel;
-        } else if (quantity >= 1 && quantity <= 3) {
+        } else if (displayQty >= 1 && displayQty <= 3) {
           el.parentNode.classList.add('inventory--low');
-          el.textContent = theme.strings.stockLabel.replace('[count]', qty);
-        } else if (quantity >= 4 && quantity <= 5) {
+          el.textContent = theme.strings.stockLabel.replace('[count]', displayQty);
+        } else if (displayQty >= 4 && displayQty <= 5) {
           el.parentNode.classList.add('inventory--medium');
-          el.textContent = theme.strings.stockLabel.replace('[count]', qty);
+          el.textContent = theme.strings.stockLabel.replace('[count]', displayQty);
         } else {
           el.textContent = theme.strings.inStockLabel;
         }
 
-        if (variant) {
+        if (variant && !hideForOversell) {
           el.parentNode.classList.remove(classes.hidden);
           if (salesPoint) {
             salesPoint.classList.remove(classes.hidden);

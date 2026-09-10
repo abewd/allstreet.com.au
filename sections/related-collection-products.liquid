@@ -13,6 +13,7 @@
             {{ p.featured_image | image_url: width: 400 | image_tag: alt: p.title }}
             <div>{{ p.title }}</div>
             <div>{{ p.price | money_with_currency }}</div>
+            {%- render 'product-stock-label', product: p -%}
           </a>
         {% endif %}
       {% endfor %}
