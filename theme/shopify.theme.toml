@@ -1,0 +1,5 @@
+[environments.development]
+store = "allstreetstore.myshopify.com"
+
+[environments.production]
+store = "allstreetstore.myshopify.com"

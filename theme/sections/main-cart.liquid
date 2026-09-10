@@ -1,0 +1,71 @@
+<section class="page-width page-content">
+  <header class="section-header text-center{% if cart.item_count == 0 %} section-header--404{% endif %}">
+    <h1 class="section-header__title">{{ 'cart.general.title' | t }}</h1>
+    <div class="rte text-spacing">
+      {% if cart.item_count == 0 %}
+        <p>{{ 'cart.general.empty' | t }}</p>
+      {% endif %}
+      <p>{{ 'cart.general.continue_browsing_html' | t: url: routes.all_products_collection_url }}</p>
+    </div>
+  </header>
+
+  {% if cart.item_count > 0 %}
+    <form action="{{ routes.cart_url }}" method="post" id="CartPageForm" novalidate>
+      <div class="cart__page">
+        <div data-products class="cart__page-col">
+          {% for item in cart.items %}
+            {%- render 'cart-item', product: item -%}
+          {% endfor %}
+        </div>
+
+        <div class="cart__page-col">
+          {% if settings.cart_notes_enable %}
+            <div class="cart__note">
+              <label for="CartNote">{{ 'cart.general.note' | t }}</label>
+              <textarea name="note" id="CartNote" class="input-full cart-notes">{{ cart.note }}</textarea>
+            </div>
+          {% endif %}
+
+          {% if cart.cart_level_discount_applications != blank %}
+            <div class="cart__discounts cart__item-sub cart__item-row">
+              <div>{{ 'cart.general.discounts' | t }}</div>
+              <div class="text-right">
+                {% for cart_discount in cart.cart_level_discount_applications %}
+                  <div class="cart__discount">
+                    {{ cart_discount.title }} (-{{ cart_discount.total_allocated_amount | money }})
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="cart__item-sub cart__item-row">
+            <div>{{ 'cart.general.subtotal' | t }}</div>
+            <div data-subtotal>{{ cart.total_price | money }}</div>
+          </div>
+
+          <div class="cart__item-row cart__checkout-wrapper">
+            <a href="/checkout" class="btn cart__checkout">
+              {{ 'cart.general.checkout' | t }}
+            </a>
+          </div>
+
+          <div style="text-align: center; margin-top: 20px; font-size: 16px;">
+            By completing the checkout you agree to our 
+            <a href="https://allstreet.com.au/policies/terms-of-service" target="_blank" style="text-decoration: underline; color: inherit;">
+              Terms of Service
+            </a>
+          </div>
+
+          <div class="cart__item-row text-center">
+            <small>{{ 'cart.general.shipping_at_checkout' | t }}<br /></small>
+          </div>
+
+          {% if additional_checkout_buttons and settings.cart_additional_buttons %}
+            <div class="additional-checkout-buttons">{{ content_for_additional_checkout_buttons }}</div>
+          {% endif %}
+        </div>
+      </div>
+    </form>
+  {% endif %}
+</section>

@@ -1,0 +1,28 @@
+{% comment %}
+  Stock label shown on every product card and product page.
+  Driven by on-hand inventory: oversold/zero counts as back-order.
+{% endcomment %}
+
+{% assign stock_total = 0 %}
+{% assign has_untracked_variant = false %}
+{% for variant in product.variants %}
+  {% if variant.inventory_management == 'shopify' %}
+    {% if variant.inventory_quantity > 0 %}
+      {% assign stock_total = stock_total | plus: variant.inventory_quantity %}
+    {% endif %}
+  {% else %}
+    {% assign has_untracked_variant = true %}
+  {% endif %}
+{% endfor %}
+
+{% if product.available == false %}
+  <div class="grid-product__stock grid-product__stock--back-order" style="margin-top:6px;font-size:13px;font-weight:600;color:#d0021b;">On Back-Order</div>
+{% elsif has_untracked_variant %}
+  <div class="grid-product__stock grid-product__stock--in-stock" style="margin-top:6px;font-size:13px;font-weight:600;color:#1a7f37;">In Stock</div>
+{% elsif stock_total == 0 %}
+  <div class="grid-product__stock grid-product__stock--back-order" style="margin-top:6px;font-size:13px;font-weight:600;color:#d0021b;">On Back-Order</div>
+{% elsif stock_total <= 5 %}
+  <div class="grid-product__stock grid-product__stock--medium" style="margin-top:6px;font-size:13px;font-weight:600;color:#f4af29;">{{ stock_total }} {% if stock_total == 1 %}item{% else %}items{% endif %} available</div>
+{% else %}
+  <div class="grid-product__stock grid-product__stock--in-stock" style="margin-top:6px;font-size:13px;font-weight:600;color:#1a7f37;">In Stock</div>
+{% endif %}

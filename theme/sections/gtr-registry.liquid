@@ -1,0 +1,1266 @@
+{% comment %}
+  Registry browser — GET /browse and GET /facets.
+  Toolbar shows GT-R chips (registry=gtr) and Silvia chips (registry=silvia); Cleared state uses “Registry database” setting as default registry before generation is picked.
+
+  Assign templates/page.gt-r-registry.json to your registry page (Pages → GT-R Registry → Theme template → gt-r-registry).
+  Or add this section in Customize on that page and remove the “GT-R registry CTA” section there.
+{% endcomment %}
+
+<div id="gtr-registry-{{ section.id }}" class="gtr-registry" data-section-id="{{ section.id }}">
+  <div class="gtr-registry__intro">
+    <header class="gtr-registry__header">
+      {% if section.settings.heading != blank %}
+        <h2 class="gtr-registry__title">{{ section.settings.heading | escape }}</h2>
+      {% endif %}
+      {% if section.settings.subheading != blank %}
+        <p class="gtr-registry__sub">{{ section.settings.subheading | escape }}</p>
+      {% endif %}
+    </header>
+
+    <div class="gtr-registry__controls">
+      <div class="gtr-registry__controls-main">
+        <span class="gtr-registry__toolbar-label" id="gtr-gen-label-{{ section.id }}">{{ section.settings.generation_label | escape }}</span>
+        <div class="gtr-registry__chip-groups" aria-labelledby="gtr-gen-label-{{ section.id }}">
+          <div
+            class="gtr-registry__chip-row"
+            role="group"
+            aria-label="{{ section.settings.generation_row_gtr_label | default: 'Nissan GT-R' | escape }}"
+          >
+            <button type="button" class="gtr-registry__chip" data-registry="gtr" data-generation="R32">R32</button>
+            <button type="button" class="gtr-registry__chip" data-registry="gtr" data-generation="R33">R33</button>
+            <button type="button" class="gtr-registry__chip" data-registry="gtr" data-generation="R34">R34</button>
+            <button type="button" class="gtr-registry__chip" data-registry="gtr" data-generation="R35">R35</button>
+          </div>
+          <div
+            class="gtr-registry__chip-row"
+            role="group"
+            aria-label="{{ section.settings.generation_row_silvia_label | default: 'Silvia and 200SX' | escape }}"
+          >
+            <button type="button" class="gtr-registry__chip" data-registry="silvia" data-generation="SILVIA180">180SX</button>
+            <button type="button" class="gtr-registry__chip" data-registry="silvia" data-generation="S13">S13</button>
+            <button type="button" class="gtr-registry__chip" data-registry="silvia" data-generation="S14">S14</button>
+            <button type="button" class="gtr-registry__chip" data-registry="silvia" data-generation="S15">S15</button>
+          </div>
+        </div>
+      </div>
+      <div class="gtr-registry__controls-aside">
+        <button type="button" class="gtr-registry__clear gtr-registry__btn gtr-registry__btn--ghost">{{ section.settings.clear_filters_label | escape }}</button>
+      </div>
+    </div>
+
+    {% if section.settings.hint != blank %}
+      <p class="gtr-registry__hint">{{ section.settings.hint | escape }}</p>
+    {% endif %}
+  </div>
+
+  <div class="gtr-registry__status" id="gtr-status-{{ section.id }}" aria-live="polite"></div>
+  <div class="gtr-registry__facet-warning" id="gtr-facet-warn-{{ section.id }}" hidden></div>
+
+  <div class="gtr-registry__wrap">
+    <table class="gtr-registry__table" id="gtr-table-{{ section.id }}">
+      <colgroup>
+        <col class="gtr-registry__col gtr-registry__col--gen">
+        <col class="gtr-registry__col gtr-registry__col--vin">
+        <col class="gtr-registry__col gtr-registry__col--model">
+        <col class="gtr-registry__col gtr-registry__col--prod">
+        <col class="gtr-registry__col gtr-registry__col--colour">
+        <col class="gtr-registry__col gtr-registry__col--spec">
+        <col class="gtr-registry__col gtr-registry__col--parts">
+      </colgroup>
+      <thead>
+        <tr class="gtr-registry__sort-row">
+          <th scope="col" class="gtr-registry__th gtr-registry__th--sort" data-sort-key="generation" tabindex="0">Generation</th>
+          <th scope="col" class="gtr-registry__th gtr-registry__th--sort" data-sort-key="vin" tabindex="0">VIN</th>
+          <th scope="col" class="gtr-registry__th gtr-registry__th--sort" data-sort-key="model" tabindex="0">Model / trim</th>
+          <th scope="col" class="gtr-registry__th gtr-registry__th--sort" data-sort-key="production_date" tabindex="0">Production</th>
+          <th scope="col" class="gtr-registry__th gtr-registry__th--sort" data-sort-key="colour" tabindex="0">Colour</th>
+          <th scope="col" class="gtr-registry__th gtr-registry__th--sort" data-sort-key="specifications" tabindex="0">Specifications</th>
+          <th scope="col" class="gtr-registry__th gtr-registry__th--static">{{ section.settings.parts_column_heading | escape }}</th>
+        </tr>
+        <tr class="gtr-registry__filter-row">
+          <th class="gtr-registry__th"><span class="visually-hidden">Generation filters</span></th>
+          <th class="gtr-registry__th"><label class="visually-hidden" for="gtr-f-vin-{{ section.id }}">Filter VIN</label><input id="gtr-f-vin-{{ section.id }}" class="gtr-registry__input" type="search" data-filter="vin" placeholder="Contains…" autocomplete="off"></th>
+          <th class="gtr-registry__th">
+            <label class="visually-hidden" for="gtr-f-model-{{ section.id }}">{{ section.settings.filter_model_label | default: 'Trim' | escape }}</label>
+            <select id="gtr-f-model-{{ section.id }}" class="gtr-registry__select" data-filter="model"></select>
+          </th>
+          <th class="gtr-registry__th">
+            <div class="gtr-registry__prod-filters" role="group" aria-label="{{ section.settings.filter_production_group_label | default: 'Production period' | escape }}">
+              <label class="visually-hidden" for="gtr-f-prod-year-{{ section.id }}">{{ section.settings.filter_year_label | default: 'Production year' | escape }}</label>
+              <select id="gtr-f-prod-year-{{ section.id }}" class="gtr-registry__select gtr-registry__select--prod-year"></select>
+              <label class="visually-hidden" for="gtr-f-prod-month-{{ section.id }}">{{ section.settings.filter_month_label | default: 'Production month' | escape }}</label>
+              <select id="gtr-f-prod-month-{{ section.id }}" class="gtr-registry__select gtr-registry__select--prod-month" disabled></select>
+            </div>
+          </th>
+          <th class="gtr-registry__th">
+            <label class="visually-hidden" for="gtr-f-colour-{{ section.id }}">{{ section.settings.filter_colour_label | default: 'Colour' | escape }}</label>
+            <select id="gtr-f-colour-{{ section.id }}" class="gtr-registry__select" data-filter="colour"></select>
+          </th>
+          <th class="gtr-registry__th"><span class="visually-hidden">Specifications column — sort only</span><span class="gtr-registry__dash">&mdash;</span></th>
+          <th class="gtr-registry__th"><span class="gtr-registry__dash">&mdash;</span></th>
+        </tr>
+      </thead>
+      <tbody id="gtr-tbody-{{ section.id }}"></tbody>
+    </table>
+  </div>
+
+  <div class="gtr-registry__pager">
+    <div class="gtr-registry__pager-info" id="gtr-pager-info-{{ section.id }}"></div>
+    <div class="gtr-registry__pager-btns">
+      <button type="button" class="gtr-registry__btn gtr-registry__btn--secondary gtr-registry__prev" disabled>&larr; {{ section.settings.prev_label | escape }}</button>
+      <button type="button" class="gtr-registry__btn gtr-registry__btn--secondary gtr-registry__next" disabled>{{ section.settings.next_label | escape }} &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  #gtr-registry-{{ section.id }} {
+    --gtr-bg: rgba(var(--color-foreground, 18 18 18), 0.025);
+    --gtr-border: rgba(var(--color-foreground, 18 18 18), 0.1);
+    --gtr-border-strong: rgba(var(--color-foreground, 18 18 18), 0.18);
+    --gtr-radius: 14px;
+    --gtr-radius-sm: 8px;
+    max-width: min(112rem, 100%);
+    margin: 0 auto;
+    padding: clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 3rem) clamp(3rem, 6vw, 5rem);
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__intro {
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+    padding-bottom: clamp(1.75rem, 3vw, 2.25rem);
+    border-bottom: 1px solid var(--gtr-border);
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__header {
+    margin-bottom: clamp(1.75rem, 3vw, 2.25rem);
+    max-width: 42rem;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__title {
+    margin: 0 0 0.85rem;
+    padding-bottom: 1rem;
+    font-size: clamp(2rem, 4.2vw, 2.875rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    border-bottom: 2px solid rgb(var(--color-foreground, 18 18 18));
+    width: fit-content;
+    max-width: 100%;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__sub {
+    margin: 0;
+    font-size: clamp(0.98rem, 1.35vw, 1.125rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.65;
+    opacity: 0.68;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__controls-main {
+    flex: 1 1 auto;
+    min-width: min(100%, 17rem);
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__controls-aside {
+    flex: 0 0 auto;
+    align-self: flex-end;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__toolbar-label {
+    display: block;
+    margin-bottom: 0.65rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    opacity: 0.48;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__chip-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-start;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__chip-row {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__chip {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.375rem;
+    min-width: 3.25rem;
+    padding: 0.4rem 1rem;
+    border-radius: var(--gtr-radius-sm);
+    border: 1px solid var(--gtr-border-strong);
+    background: transparent;
+    color: rgb(var(--color-foreground, 18 18 18));
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    box-shadow: none;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__chip:hover {
+    border-color: rgba(var(--color-foreground, 18 18 18), 0.35);
+    background: rgba(var(--color-foreground, 18 18 18), 0.04);
+    box-shadow: none;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__chip:active {
+    transform: none;
+    box-shadow: none;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__chip:focus-visible {
+    outline: 2px solid rgb(var(--color-foreground, 18 18 18));
+    outline-offset: 3px;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__chip.is-active {
+    background: rgb(var(--color-button, 18 18 18));
+    color: rgb(var(--color-button-text, 255 255 255));
+    border-color: rgb(var(--color-button, 18 18 18));
+    box-shadow: none;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__chip.is-active:hover {
+    filter: none;
+    opacity: 0.92;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__btn {
+    appearance: none;
+    border: none;
+    border-radius: var(--gtr-radius-sm);
+    padding: 0.55rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: rgb(var(--color-button, 18 18 18));
+    color: rgb(var(--color-button-text, 255 255 255));
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__btn--secondary {
+    background: transparent;
+    color: rgb(var(--color-foreground, 18 18 18));
+    border: 1px solid var(--gtr-border-strong);
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__btn--ghost {
+    background: transparent;
+    color: rgb(var(--color-foreground, 18 18 18));
+    border: none;
+    padding: 0.35rem 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border-radius: 0;
+    border-bottom: 1px solid rgba(var(--color-foreground, 18 18 18), 0.22);
+    transition: border-color 0.2s ease, opacity 0.2s ease;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__btn--ghost:hover {
+    border-bottom-color: rgb(var(--color-foreground, 18 18 18));
+    opacity: 0.85;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__clear {
+    margin-left: 0;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__hint {
+    margin: clamp(1.25rem, 2.5vw, 1.65rem) 0 0;
+    padding-top: clamp(1.1rem, 2vw, 1.35rem);
+    border-top: 1px solid rgba(var(--color-foreground, 18 18 18), 0.06);
+    max-width: 48rem;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    letter-spacing: 0.01em;
+    opacity: 0.5;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__status {
+    min-height: 1.25rem;
+    margin: 0.35rem 0 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    opacity: 0.85;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__status.is-error {
+    color: #b42318;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__facet-warning {
+    margin: 0 0 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: #b42318;
+    background: rgba(180, 35, 24, 0.08);
+    border: 1px solid rgba(180, 35, 24, 0.22);
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__facet-warning[hidden] {
+    display: none !important;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__wrap {
+    border: 1px solid var(--gtr-border);
+    border-radius: var(--gtr-radius);
+    overflow: auto;
+    background: var(--gtr-bg);
+    -webkit-overflow-scrolling: touch;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__table {
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.82rem;
+    min-width: 960px;
+  }
+  /* Stable column widths — same layout for every generation filter */
+  #gtr-registry-{{ section.id }} .gtr-registry__col--gen { width: 8%; }
+  #gtr-registry-{{ section.id }} .gtr-registry__col--vin { width: 14%; }
+  #gtr-registry-{{ section.id }} .gtr-registry__col--model { width: 17%; }
+  #gtr-registry-{{ section.id }} .gtr-registry__col--prod { width: 11%; }
+  #gtr-registry-{{ section.id }} .gtr-registry__col--colour { width: 12%; }
+  #gtr-registry-{{ section.id }} .gtr-registry__col--spec { width: 30%; }
+  #gtr-registry-{{ section.id }} .gtr-registry__col--parts { width: 8%; }
+  #gtr-registry-{{ section.id }} .gtr-registry__th,
+  #gtr-registry-{{ section.id }} .gtr-registry__td {
+    padding: 0.65rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--gtr-border);
+  }
+  #gtr-registry-{{ section.id }} tbody .gtr-registry__td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  #gtr-registry-{{ section.id }} tbody .gtr-registry__td:last-child {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+    vertical-align: middle;
+  }
+  #gtr-registry-{{ section.id }} thead .gtr-registry__th {
+    background: rgba(var(--color-foreground, 18 18 18), 0.04);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    white-space: nowrap;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__th--sort {
+    cursor: pointer;
+    user-select: none;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__th--sort:hover {
+    background: rgba(var(--color-foreground, 18 18 18), 0.07);
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__th--static {
+    cursor: default;
+    white-space: nowrap;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__parts-link {
+    font-weight: 600;
+    color: rgb(var(--color-foreground, 18 18 18));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__parts-link:hover {
+    opacity: 0.85;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__sort-ind {
+    opacity: 0.35;
+    font-size: 0.75rem;
+    margin-left: 0.25rem;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__th--sort.is-sorted .gtr-registry__sort-ind {
+    opacity: 1;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__input,
+  #gtr-registry-{{ section.id }} .gtr-registry__select {
+    width: 100%;
+    min-width: 5rem;
+    box-sizing: border-box;
+    padding: 0.4rem 0.45rem;
+    border: 1px solid var(--gtr-border);
+    border-radius: 6px;
+    font: inherit;
+    background: rgb(var(--color-background, 255 255 255));
+    color: rgb(var(--color-foreground, 18 18 18));
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__select {
+    cursor: pointer;
+    appearance: auto;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__prod-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: stretch;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__prod-filters .gtr-registry__select {
+    flex: 1 1 42%;
+    min-width: 3.75rem;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__td--mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+  }
+  /* Whole row: green tint + glow on hover */
+  #gtr-registry-{{ section.id }} tbody tr.gtr-registry__data-row td {
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  #gtr-registry-{{ section.id }} tbody tr.gtr-registry__data-row:hover {
+    outline: 2px solid rgba(34, 197, 94, 0.65);
+    outline-offset: -2px;
+    border-radius: 4px;
+  }
+  #gtr-registry-{{ section.id }} tbody tr.gtr-registry__data-row:hover td {
+    background-color: rgba(34, 197, 94, 0.13) !important;
+    box-shadow: 0 0 16px rgba(34, 197, 94, 0.35);
+  }
+  #gtr-registry-{{ section.id }} tbody tr:nth-child(even) td {
+    background: rgba(var(--color-foreground, 18 18 18), 0.02);
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__pager-info {
+    font-size: 0.88rem;
+    opacity: 0.68;
+  }
+  #gtr-registry-{{ section.id }} .gtr-registry__pager-btns {
+    display: flex;
+    gap: 0.5rem;
+  }
+  #gtr-registry-{{ section.id }} .visually-hidden {
+    position: absolute !important;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    clip: rect(0 0 0 0);
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('gtr-registry-{{ section.id }}');
+    if (!root) return;
+
+    var apiBase = {{ section.settings.api_base | default: 'https://registry.ztune.com.au' | json }};
+    var registryThemeDefault = {{ section.settings.registry_backend | default: 'gtr' | json }};
+    var pageSize = {{ section.settings.rows_per_page | default: 50 }};
+    if (pageSize < 1) pageSize = 50;
+    if (pageSize > 200) pageSize = 200;
+
+    var partsUrls = {
+      R32: {{ section.settings.parts_url_r32 | json }},
+      R33: {{ section.settings.parts_url_r33 | json }},
+      R34: {{ section.settings.parts_url_r34 | json }},
+      R35: {{ section.settings.parts_url_r35 | json }}
+    };
+    var partsUrlsSilvia = {
+      S13: {{ section.settings.parts_url_s13 | json }},
+      S14: {{ section.settings.parts_url_s14 | json }},
+      S15: {{ section.settings.parts_url_s15 | json }},
+      '180SX': {{ section.settings.parts_url_180sx | json }}
+    };
+    var partsLinkLabel = {{ section.settings.parts_link_label | json }};
+
+    var LABEL_ANY_MODEL = {{ section.settings.filter_any_model | default: 'All trims' | json }};
+    var LABEL_ANY_COLOUR = {{ section.settings.filter_any_colour | default: 'All colours' | json }};
+    var LABEL_ANY_YEAR = {{ section.settings.filter_any_year | default: 'All years' | json }};
+    var LABEL_ANY_MONTH = {{ section.settings.filter_any_month | default: 'All months' | json }};
+
+    var FACET_ERROR_HINT = {{ section.settings.facet_error_hint | default: 'Could not load trim, colour, or production dropdowns.' | json }};
+
+    var vinInput = root.querySelector('[data-filter="vin"]');
+    var selModel = root.querySelector('[data-filter="model"]');
+    var selColour = root.querySelector('[data-filter="colour"]');
+    var selProdYear = root.querySelector('#gtr-f-prod-year-{{ section.id }}');
+    var selProdMonth = root.querySelector('#gtr-f-prod-month-{{ section.id }}');
+
+    var tbody = root.querySelector('#gtr-tbody-{{ section.id }}');
+    var statusEl = root.querySelector('#gtr-status-{{ section.id }}');
+    var facetWarnEl = root.querySelector('#gtr-facet-warn-{{ section.id }}');
+    var pagerInfo = root.querySelector('#gtr-pager-info-{{ section.id }}');
+    var btnPrev = root.querySelector('.gtr-registry__prev');
+    var btnNext = root.querySelector('.gtr-registry__next');
+    var btnClear = root.querySelector('.gtr-registry__clear');
+
+    var browseGen = 0;
+    var debounceTimer = null;
+    var DEBOUNCE_MS = 320;
+
+    var facetsReq = 0;
+    var monthReq = 0;
+
+    var state = {
+      registry: registryThemeDefault || 'gtr',
+      generation: '',
+      sort: 'vin',
+      sortDir: 'asc',
+      offset: 0,
+      total: 0,
+      lastCount: 0,
+      loading: false
+    };
+
+    /**
+     * API needs matching registry + generation (gtr ↔ R-chassis, silvia ↔ S/180SX).
+     * Infer from generation so Silvia chips work even without data-registry on the button.
+     */
+    function ensureRegistryMatchesGeneration() {
+      var g = state.generation || '';
+      if (!g) {
+        state.registry = registryThemeDefault || 'gtr';
+        return;
+      }
+      if (/^S1[345]$/.test(g) || g === 'SILVIA180') {
+        state.registry = 'silvia';
+        return;
+      }
+      if (g === 'R32' || g === 'R33' || g === 'R34' || g === 'R35') {
+        state.registry = 'gtr';
+        return;
+      }
+      state.registry = registryThemeDefault || 'gtr';
+    }
+
+    function cancelDebouncedBrowse() {
+      clearTimeout(debounceTimer);
+      debounceTimer = null;
+    }
+
+    function scheduleBrowseFromFilters() {
+      cancelDebouncedBrowse();
+      debounceTimer = setTimeout(function () {
+        debounceTimer = null;
+        state.offset = 0;
+        fetchBrowse();
+      }, DEBOUNCE_MS);
+    }
+
+    function browseImmediateResetPage() {
+      cancelDebouncedBrowse();
+      state.offset = 0;
+      fetchBrowse();
+    }
+
+    function apiRoot() {
+      return String(apiBase || '').replace(/\/$/, '');
+    }
+
+    function facetsUrl(field, yearOpt) {
+      ensureRegistryMatchesGeneration();
+      var p = new URLSearchParams();
+      p.set('registry', state.registry || 'gtr');
+      if (state.generation) p.set('generation', state.generation);
+      p.set('field', field);
+      if (yearOpt) p.set('year', yearOpt);
+      return apiRoot() + '/facets?' + p.toString();
+    }
+
+    function populateSelect(sel, values, emptyLabel) {
+      if (!sel) return;
+      var cur = sel.value;
+      sel.textContent = '';
+      var opt0 = document.createElement('option');
+      opt0.value = '';
+      opt0.textContent = emptyLabel || '';
+      sel.appendChild(opt0);
+      (values || []).forEach(function (v) {
+        if (v == null || String(v).trim() === '') return;
+        var s = String(v);
+        var o = document.createElement('option');
+        o.value = s;
+        o.textContent = s;
+        sel.appendChild(o);
+      });
+      var hasCur = false;
+      for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === cur) {
+          hasCur = true;
+          break;
+        }
+      }
+      sel.value = hasCur ? cur : '';
+    }
+
+    function setFacetWarning(msg) {
+      if (!facetWarnEl) return;
+      if (msg) {
+        facetWarnEl.textContent = msg;
+        facetWarnEl.removeAttribute('hidden');
+      } else {
+        facetWarnEl.textContent = '';
+        facetWarnEl.setAttribute('hidden', '');
+      }
+    }
+
+    function summarizeFacetHttpError(status, payload) {
+      if (status === 404) {
+        return 'GET /facets returned 404 — deploy the latest api/main.py (includes /facets) and restart the registry service.';
+      }
+      var det = '';
+      if (payload && payload.detail != null) {
+        det = typeof payload.detail === 'string' ? payload.detail : JSON.stringify(payload.detail);
+      }
+      return det ? 'HTTP ' + status + ': ' + det : 'HTTP ' + status;
+    }
+
+    async function refreshMonthOptions(year) {
+      var my = ++monthReq;
+      if (!year || String(year).trim().length !== 4) {
+        populateSelect(selProdMonth, [], LABEL_ANY_MONTH);
+        return;
+      }
+      try {
+        var res = await fetch(facetsUrl('production_month', String(year).trim()), {
+          headers: { Accept: 'application/json' }
+        });
+        var data = await res.json().catch(function () { return null; });
+        if (my !== monthReq) return;
+        if (!res.ok) {
+          populateSelect(selProdMonth, [], LABEL_ANY_MONTH);
+          return;
+        }
+        populateSelect(selProdMonth, (data && data.values) || [], LABEL_ANY_MONTH);
+      } catch (e) {
+        if (my === monthReq) populateSelect(selProdMonth, [], LABEL_ANY_MONTH);
+      }
+    }
+
+    async function refreshFacetOptions() {
+      var my = ++facetsReq;
+      try {
+        var urls = [facetsUrl('model'), facetsUrl('colour'), facetsUrl('production_year')];
+        var responses = await Promise.all(
+          urls.map(function (u) {
+            return fetch(u, { headers: { Accept: 'application/json' } });
+          })
+        );
+        if (my !== facetsReq) return;
+
+        var failedRes = null;
+        var failedPayload = null;
+        for (var ri = 0; ri < responses.length; ri++) {
+          if (!responses[ri].ok) {
+            failedRes = responses[ri];
+            failedPayload = await responses[ri].json().catch(function () { return null; });
+            break;
+          }
+        }
+        if (failedRes) {
+          var why = summarizeFacetHttpError(failedRes.status, failedPayload);
+          setFacetWarning(FACET_ERROR_HINT + ' ' + why);
+          populateSelect(selModel, [], LABEL_ANY_MODEL);
+          populateSelect(selColour, [], LABEL_ANY_COLOUR);
+          populateSelect(selProdYear, [], LABEL_ANY_YEAR);
+          populateSelect(selProdMonth, [], LABEL_ANY_MONTH);
+          if (selProdMonth) selProdMonth.disabled = true;
+          return;
+        }
+
+        var payloads = await Promise.all(
+          responses.map(function (r) {
+            return r.json();
+          })
+        );
+        if (my !== facetsReq) return;
+
+        setFacetWarning('');
+        populateSelect(selModel, (payloads[0] && payloads[0].values) || [], LABEL_ANY_MODEL);
+        populateSelect(selColour, (payloads[1] && payloads[1].values) || [], LABEL_ANY_COLOUR);
+        populateSelect(selProdYear, (payloads[2] && payloads[2].values) || [], LABEL_ANY_YEAR);
+
+        selProdMonth.disabled = !selProdYear.value;
+        if (selProdYear.value) await refreshMonthOptions(selProdYear.value);
+        else populateSelect(selProdMonth, [], LABEL_ANY_MONTH);
+      } catch (e) {
+        if (my !== facetsReq) return;
+        setFacetWarning(FACET_ERROR_HINT + ' Network error — check browser console and API CORS for GET /facets.');
+        populateSelect(selModel, [], LABEL_ANY_MODEL);
+        populateSelect(selColour, [], LABEL_ANY_COLOUR);
+        populateSelect(selProdYear, [], LABEL_ANY_YEAR);
+        populateSelect(selProdMonth, [], LABEL_ANY_MONTH);
+        selProdMonth.disabled = true;
+      }
+    }
+
+    function readFilters() {
+      var f = {};
+      root.querySelectorAll('[data-filter]').forEach(function (inp) {
+        var key = inp.getAttribute('data-filter');
+        f[key] = (inp.value || '').trim();
+      });
+      return f;
+    }
+
+    function syncChipActive() {
+      root.querySelectorAll('.gtr-registry__chip').forEach(function (b) {
+        var g = b.getAttribute('data-generation') || '';
+        b.classList.toggle('is-active', !!state.generation && g === state.generation);
+      });
+    }
+
+    function updateSortHeaders() {
+      root.querySelectorAll('.gtr-registry__th--sort').forEach(function (th) {
+        var key = th.getAttribute('data-sort-key');
+        var ind = th.querySelector('.gtr-registry__sort-ind');
+        if (!ind) {
+          ind = document.createElement('span');
+          ind.className = 'gtr-registry__sort-ind';
+          ind.setAttribute('aria-hidden', 'true');
+          th.appendChild(ind);
+        }
+        th.classList.toggle('is-sorted', key === state.sort);
+        if (key !== state.sort) ind.textContent = '';
+        else ind.textContent = state.sortDir === 'desc' ? '\u25BC' : '\u25B2';
+      });
+    }
+
+    function setStatus(msg, isErr) {
+      statusEl.textContent = msg || '';
+      statusEl.classList.toggle('is-error', !!isErr);
+    }
+
+    function buildParams() {
+      ensureRegistryMatchesGeneration();
+      var f = readFilters();
+      var params = new URLSearchParams();
+      params.set('registry', state.registry || 'gtr');
+      if (state.generation) params.set('generation', state.generation);
+      if (f.vin) params.set('vin', f.vin);
+      if (f.model) params.set('model', f.model);
+      if (f.colour) params.set('colour', f.colour);
+      var py = selProdYear ? (selProdYear.value || '').trim() : '';
+      var pm = selProdMonth ? (selProdMonth.value || '').trim() : '';
+      if (py && pm) params.set('production', py + '-' + pm);
+      else if (py) params.set('production', py);
+
+      params.set('sort', state.sort);
+      params.set('sort_dir', state.sortDir);
+      params.set('limit', String(pageSize));
+      params.set('offset', String(state.offset));
+      return params;
+    }
+
+    function partsHrefForGeneration(gen) {
+      var raw = String(gen || '').trim();
+      if (/^180SX$/i.test(raw)) {
+        var u180 = partsUrlsSilvia['180SX'];
+        return u180 && String(u180).trim() ? String(u180).trim() : '';
+      }
+      if (/^S1[345]$/.test(raw)) {
+        var uSx = partsUrlsSilvia[raw];
+        return uSx && String(uSx).trim() ? String(uSx).trim() : '';
+      }
+      var s = raw.toUpperCase();
+      var m = s.match(/\bR3[2-5]\b/);
+      if (!m) return '';
+      var u = partsUrls[m[0]];
+      return u && String(u).trim() ? String(u).trim() : '';
+    }
+
+    function renderRows(items) {
+      tbody.textContent = '';
+      if (!items || !items.length) {
+        var tr = document.createElement('tr');
+        var td = document.createElement('td');
+        td.colSpan = 7;
+        td.textContent = {{ section.settings.empty_label | json }};
+        td.style.padding = '1.25rem';
+        td.style.opacity = '0.65';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+      items.forEach(function (row) {
+        var tr = document.createElement('tr');
+        tr.className = 'gtr-registry__data-row';
+        [
+          row.generation,
+          row.vin,
+          row.model,
+          row.production_date,
+          row.colour,
+          row.specifications
+        ].forEach(function (cell, idx) {
+          var td = document.createElement('td');
+          var cls = 'gtr-registry__td';
+          if (idx === 1) cls += ' gtr-registry__td--mono';
+          td.className = cls;
+          td.textContent = cell == null ? '' : String(cell);
+          tr.appendChild(td);
+        });
+        var tdParts = document.createElement('td');
+        tdParts.className = 'gtr-registry__td';
+        var href = partsHrefForGeneration(row.generation);
+        if (href) {
+          var a = document.createElement('a');
+          a.href = href;
+          a.textContent = partsLinkLabel || 'Suitable parts';
+          a.className = 'gtr-registry__parts-link';
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          tdParts.appendChild(a);
+        } else {
+          var dash = document.createElement('span');
+          dash.className = 'gtr-registry__dash';
+          dash.textContent = '\u2014';
+          tdParts.appendChild(dash);
+          tdParts.style.opacity = '0.45';
+        }
+        tr.appendChild(tdParts);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updatePager() {
+      var start = state.total === 0 ? 0 : state.offset + 1;
+      var end = state.total === 0 ? 0 : state.offset + state.lastCount;
+      pagerInfo.textContent =
+        state.total === 0
+          ? {{ section.settings.pager_empty_label | json }}
+          : {{ section.settings.pager_template | json }}.replace('{start}', String(start)).replace('{end}', String(end)).replace('{total}', String(state.total));
+
+      btnPrev.disabled = state.offset <= 0 || state.loading;
+      btnNext.disabled = state.loading || state.offset + pageSize >= state.total;
+    }
+
+    async function fetchBrowse() {
+      var myGen = ++browseGen;
+      state.loading = true;
+      updatePager();
+      setStatus({{ section.settings.loading_label | json }}, false);
+      try {
+        var url = apiRoot() + '/browse?' + buildParams().toString();
+        var res = await fetch(url, { headers: { Accept: 'application/json' } });
+        var data = await res.json().catch(function () { return null; });
+        if (myGen !== browseGen) return;
+        if (!res.ok) {
+          setStatus((data && data.detail) ? JSON.stringify(data.detail) : 'Request failed (' + res.status + ').', true);
+          state.total = 0;
+          state.lastCount = 0;
+          renderRows([]);
+          updatePager();
+          return;
+        }
+        state.total = typeof data.total === 'number' ? data.total : 0;
+        var items = data.items || [];
+        state.lastCount = items.length;
+        renderRows(items);
+        setStatus('', false);
+        updatePager();
+      } catch (e) {
+        if (myGen !== browseGen) return;
+        setStatus({{ section.settings.network_error_label | json }}, true);
+      } finally {
+        if (myGen === browseGen) {
+          state.loading = false;
+          updateSortHeaders();
+          updatePager();
+        }
+      }
+    }
+
+    root.querySelectorAll('.gtr-registry__chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        state.generation = chip.getAttribute('data-generation') || '';
+        var dr = chip.getAttribute('data-registry');
+        if (dr && String(dr).trim()) state.registry = String(dr).trim().toLowerCase();
+        ensureRegistryMatchesGeneration();
+        syncChipActive();
+        if (selModel) selModel.value = '';
+        if (selColour) selColour.value = '';
+        if (selProdYear) selProdYear.value = '';
+        if (selProdMonth) selProdMonth.value = '';
+        if (selProdMonth) selProdMonth.disabled = true;
+        refreshFacetOptions().then(function () {
+          browseImmediateResetPage();
+        }).catch(function () {
+          browseImmediateResetPage();
+        });
+      });
+    });
+
+    root.querySelectorAll('.gtr-registry__th--sort').forEach(function (th) {
+      function activate() {
+        var key = th.getAttribute('data-sort-key');
+        if (!key) return;
+        if (state.sort === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        else {
+          state.sort = key;
+          state.sortDir = 'asc';
+        }
+        state.offset = 0;
+        updateSortHeaders();
+        browseImmediateResetPage();
+      }
+      th.addEventListener('click', activate);
+      th.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate();
+        }
+      });
+    });
+
+    if (vinInput) {
+      vinInput.addEventListener('input', scheduleBrowseFromFilters);
+      vinInput.addEventListener('change', scheduleBrowseFromFilters);
+    }
+    [selModel, selColour].forEach(function (sel) {
+      if (!sel) return;
+      sel.addEventListener('change', function () {
+        browseImmediateResetPage();
+      });
+    });
+    if (selProdYear) {
+      selProdYear.addEventListener('change', function () {
+        if (selProdMonth) selProdMonth.value = '';
+        var y = (selProdYear.value || '').trim();
+        if (selProdMonth) selProdMonth.disabled = !y;
+        if (!y) {
+          populateSelect(selProdMonth, [], LABEL_ANY_MONTH);
+          browseImmediateResetPage();
+          return;
+        }
+        refreshMonthOptions(y).then(function () {
+          browseImmediateResetPage();
+        }).catch(function () {
+          browseImmediateResetPage();
+        });
+      });
+    }
+    if (selProdMonth) {
+      selProdMonth.addEventListener('change', function () {
+        browseImmediateResetPage();
+      });
+    }
+
+    btnClear.addEventListener('click', function () {
+      state.registry = registryThemeDefault || 'gtr';
+      state.generation = '';
+      ensureRegistryMatchesGeneration();
+      state.sort = 'vin';
+      state.sortDir = 'asc';
+      state.offset = 0;
+      if (vinInput) vinInput.value = '';
+      if (selModel) selModel.value = '';
+      if (selColour) selColour.value = '';
+      if (selProdYear) selProdYear.value = '';
+      if (selProdMonth) selProdMonth.value = '';
+      if (selProdMonth) selProdMonth.disabled = true;
+      syncChipActive();
+      updateSortHeaders();
+      refreshFacetOptions().then(function () {
+        browseImmediateResetPage();
+      }).catch(function () {
+        browseImmediateResetPage();
+      });
+    });
+
+    btnPrev.addEventListener('click', function () {
+      cancelDebouncedBrowse();
+      state.offset = Math.max(0, state.offset - pageSize);
+      fetchBrowse();
+    });
+
+    btnNext.addEventListener('click', function () {
+      cancelDebouncedBrowse();
+      if (state.offset + pageSize < state.total) {
+        state.offset += pageSize;
+        fetchBrowse();
+      }
+    });
+
+    syncChipActive();
+    ensureRegistryMatchesGeneration();
+    updateSortHeaders();
+    refreshFacetOptions().then(function () {
+      fetchBrowse();
+    }).catch(function () {
+      fetchBrowse();
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "GT-R registry browser",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "GT-R Registry"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Explore authenticated chassis records—filter by generation, trim, build window, and paint. Sort any column; large datasets advance page by page."
+    },
+    {
+      "type": "select",
+      "id": "registry_backend",
+      "label": "Default registry",
+      "options": [
+        { "value": "gtr", "label": "GT-R (initial & after Clear)" },
+        { "value": "silvia", "label": "Silvia (initial & after Clear)" }
+      ],
+      "default": "gtr",
+      "info": "Used until a chip is chosen, and again after “Clear all”. Both chip rows query the matching API (?registry=gtr vs silvia)."
+    },
+    {
+      "type": "text",
+      "id": "api_base",
+      "label": "API base URL",
+      "default": "https://registry.ztune.com.au",
+      "info": "No trailing slash. Uses GET /browse and GET /facets for filter dropdowns."
+    },
+    {
+      "type": "range",
+      "id": "rows_per_page",
+      "min": 25,
+      "max": 200,
+      "step": 25,
+      "default": 50,
+      "label": "Rows per page"
+    },
+    {
+      "type": "text",
+      "id": "generation_label",
+      "label": "Generation label",
+      "default": "Generation"
+    },
+    {
+      "type": "text",
+      "id": "generation_row_gtr_label",
+      "label": "Chip row label (GT-R)",
+      "default": "Nissan GT-R",
+      "info": "Screen reader label for the R32–R35 chip row."
+    },
+    {
+      "type": "text",
+      "id": "generation_row_silvia_label",
+      "label": "Chip row label (Silvia)",
+      "default": "Silvia and 200SX",
+      "info": "Screen reader label for the 180SX, S13–S15 chip row."
+    },
+    {
+      "type": "text",
+      "id": "clear_filters_label",
+      "label": "Clear button",
+      "default": "Clear all"
+    },
+    {
+      "type": "text",
+      "id": "prev_label",
+      "label": "Previous page",
+      "default": "Previous"
+    },
+    {
+      "type": "text",
+      "id": "next_label",
+      "label": "Next page",
+      "default": "Next"
+    },
+    {
+      "type": "textarea",
+      "id": "hint",
+      "label": "Help text",
+      "default": "Trim, year, and colour menus mirror registry values. VIN filters as you type. Tap column titles to reorder."
+    },
+    {
+      "type": "text",
+      "id": "filter_model_label",
+      "label": "Filter row: trim label (screen readers)",
+      "default": "Trim"
+    },
+    {
+      "type": "text",
+      "id": "filter_colour_label",
+      "label": "Filter row: colour label (screen readers)",
+      "default": "Colour"
+    },
+    {
+      "type": "text",
+      "id": "filter_year_label",
+      "label": "Filter row: production year label",
+      "default": "Production year"
+    },
+    {
+      "type": "text",
+      "id": "filter_month_label",
+      "label": "Filter row: production month label",
+      "default": "Production month"
+    },
+    {
+      "type": "text",
+      "id": "filter_production_group_label",
+      "label": "Filter row: production group label",
+      "default": "Production period"
+    },
+    {
+      "type": "text",
+      "id": "filter_any_model",
+      "label": "Trim dropdown — default option",
+      "default": "All trims"
+    },
+    {
+      "type": "text",
+      "id": "filter_any_colour",
+      "label": "Colour dropdown — default option",
+      "default": "All colours"
+    },
+    {
+      "type": "text",
+      "id": "filter_any_year",
+      "label": "Year dropdown — default option",
+      "default": "All years"
+    },
+    {
+      "type": "text",
+      "id": "filter_any_month",
+      "label": "Month dropdown — default option",
+      "default": "All months"
+    },
+    {
+      "type": "textarea",
+      "id": "facet_error_hint",
+      "label": "Facet load error — intro text",
+      "default": "Could not load trim, colour, or production dropdowns.",
+      "info": "Shown above the table when GET /facets fails (e.g. API not redeployed)."
+    },
+    {
+      "type": "text",
+      "id": "loading_label",
+      "label": "Loading message",
+      "default": "Loading…"
+    },
+    {
+      "type": "text",
+      "id": "empty_label",
+      "label": "Empty table message",
+      "default": "No vehicles match these filters."
+    },
+    {
+      "type": "text",
+      "id": "pager_template",
+      "label": "Pager text template",
+      "default": "Showing {start}–{end} of {total}",
+      "info": "Placeholders: {start}, {end}, {total}"
+    },
+    {
+      "type": "text",
+      "id": "pager_empty_label",
+      "label": "Pager when empty",
+      "default": "No results"
+    },
+    {
+      "type": "text",
+      "id": "network_error_label",
+      "label": "Network error message",
+      "default": "Could not reach registry API (network or CORS)."
+    },
+    {
+      "type": "text",
+      "id": "parts_column_heading",
+      "label": "Parts column heading",
+      "default": "Parts"
+    },
+    {
+      "type": "text",
+      "id": "parts_link_label",
+      "label": "Parts link text",
+      "default": "Suitable parts"
+    },
+    {
+      "type": "text",
+      "id": "parts_url_r32",
+      "label": "Parts collection URL (R32)",
+      "default": "https://allstreet.com.au/collections/nissan-skyline-r32",
+      "info": "Full https URL to your collection."
+    },
+    {
+      "type": "text",
+      "id": "parts_url_r33",
+      "label": "Parts collection URL (R33)",
+      "default": "https://allstreet.com.au/collections/nissan-skyline-r33",
+      "info": "Full https URL to your collection."
+    },
+    {
+      "type": "text",
+      "id": "parts_url_r34",
+      "label": "Parts collection URL (R34)",
+      "default": "https://allstreet.com.au/collections/nissan-skyline-r34",
+      "info": "Full https URL to your collection."
+    },
+    {
+      "type": "text",
+      "id": "parts_url_r35",
+      "label": "Parts collection URL (R35)",
+      "info": "Optional. Leave blank in the editor to show an em dash for R35 rows."
+    },
+    {
+      "type": "text",
+      "id": "parts_url_s13",
+      "label": "Parts collection URL (S13)",
+      "info": "Silvia registry only. Optional."
+    },
+    {
+      "type": "text",
+      "id": "parts_url_s14",
+      "label": "Parts collection URL (S14)",
+      "info": "Silvia registry only. Optional."
+    },
+    {
+      "type": "text",
+      "id": "parts_url_s15",
+      "label": "Parts collection URL (S15)",
+      "info": "Silvia registry only. Optional."
+    },
+    {
+      "type": "text",
+      "id": "parts_url_180sx",
+      "label": "Parts collection URL (180SX)",
+      "info": "Silvia registry only. Optional."
+    }
+  ],
+  "presets": [
+    { "name": "GT-R registry browser" },
+    {
+      "name": "Silvia / 200SX registry browser",
+      "settings": {
+        "registry_backend": "silvia",
+        "heading": "Silvia & 200SX Registry",
+        "subheading": "Two chip rows: GT-R (R32–R35) and Silvia / 200SX (180SX, S13–S15). Pick a chip to load that chassis, then filter by trim, build window, and paint."
+      }
+    }
+  ]
+}
+{% endschema %}
