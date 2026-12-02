@@ -1,0 +1,356 @@
+{%- style -%}
+  .home-carpets-{{ section.id }} {
+    padding: clamp(64px, 8vw, 120px) 0;
+    border-top: 1px solid var(--home-line);
+  }
+  .home-carpets-{{ section.id }} .home-carpets__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(28px, 5vw, 90px);
+    align-items: stretch;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__soon {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0 0;
+    padding: 9px 16px 9px 14px;
+    border: 1px solid var(--home-ink);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__soon::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--home-ink);
+  }
+  .home-carpets-{{ section.id }} .home-carpets__intro {
+    display: flex;
+    flex-direction: column;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__title {
+    margin-top: 18px;
+    font-size: clamp(28px, 3.2vw, 52px);
+  }
+  .home-carpets-{{ section.id }} .home-carpets__cad {
+    position: relative;
+    margin: auto 0 0;
+    padding-top: 22px;
+    width: 100%;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__cad img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__stage {
+    width: 100%;
+    aspect-ratio: 1024 / 690;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    outline: none;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__stage:active {
+    cursor: grabbing;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__stage:focus-visible {
+    outline: 1px solid var(--home-ink);
+    outline-offset: 3px;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__cad:not(.is-ready) .home-carpets__stage {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    pointer-events: none;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__cad.is-ready .home-carpets__still {
+    display: none;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__hint {
+    margin: 12px 0 0;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--home-muted);
+  }
+  .home-carpets-{{ section.id }} .home-carpets__cad:not(.is-ready) .home-carpets__hint {
+    display: none;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__text {
+    margin: 0;
+    max-width: 640px;
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--home-muted);
+  }
+  .home-carpets-{{ section.id }} .home-carpets__cars {
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--home-line);
+  }
+  .home-carpets-{{ section.id }} .home-carpets__cars li {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--home-line);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__status {
+    color: var(--home-muted);
+    font-weight: 500;
+    text-align: right;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__photos {
+    display: flex;
+    flex-direction: column;
+    margin: clamp(40px, 5vw, 72px) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--home-line);
+  }
+  .home-carpets-{{ section.id }} .home-carpets__shot {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(22px, 4vw, 72px);
+    align-items: center;
+    padding: clamp(22px, 3vw, 36px) 0;
+    border-bottom: 1px solid var(--home-line);
+  }
+  .home-carpets-{{ section.id }} .home-carpets__frame {
+    position: relative;
+    border: 1px solid var(--home-line);
+    background: #f4f4f4;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__label {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 8px 12px;
+    background: #fff;
+    color: var(--home-ink);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__point-index {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: var(--home-muted);
+  }
+  .home-carpets-{{ section.id }} .home-carpets__point-title {
+    margin: 12px 0 0;
+    font-family: var(--typeHeaderPrimary), var(--typeHeaderFallback);
+    font-weight: 500;
+    font-size: clamp(18px, 1.7vw, 28px);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--home-ink);
+  }
+  .home-carpets-{{ section.id }} .home-carpets__point-text {
+    margin: 14px 0 0;
+    max-width: 460px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--home-muted);
+  }
+  .home-carpets-{{ section.id }} .home-carpets__action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: clamp(28px, 4vw, 48px);
+    text-align: center;
+  }
+  .home-carpets-{{ section.id }} .home-carpets__note {
+    margin: 14px 0 0;
+    max-width: 420px;
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: var(--home-muted);
+  }
+  @media only screen and (max-width: 768px) {
+    .home-carpets-{{ section.id }} .home-carpets__layout {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    .home-carpets-{{ section.id }} .home-carpets__shot {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+  }
+{%- endstyle -%}
+
+<section class="home-carpets home-carpets-{{ section.id }}" id="carpets">
+  <div class="home-wrap">
+    <div class="home-carpets__layout">
+      <div class="home-carpets__intro">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="home-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.banner != blank -%}
+          <p class="home-carpets__soon">{{ section.settings.banner | escape }}</p>
+        {%- endif -%}
+        <h2 class="home-heading home-carpets__title">{{ section.settings.title | escape }}</h2>
+        <figure
+          class="home-carpets__cad"
+          data-carpet-viewer
+          data-three="{{ 'three.module.min.js' | asset_url }}"
+          data-src="{{ 'carpet-cad.jpg' | asset_url }}">
+          <div
+            class="home-carpets__stage"
+            data-carpet-stage
+            tabindex="-1"
+            aria-hidden="true"
+            aria-label="Moulded carpet model. Drag to rotate, scroll to zoom, or use the arrow keys. Double-click to reset."></div>
+          <img
+            class="home-carpets__still"
+            src="{{ 'carpet-cad.jpg' | asset_url }}"
+            alt="Engineering line drawing of a full floor moulded carpet"
+            width="1024"
+            height="690"
+            loading="lazy">
+          <figcaption class="home-carpets__hint">Drag to rotate · Scroll to zoom</figcaption>
+        </figure>
+      </div>
+      <div>
+        <p class="home-carpets__text">{{ section.settings.text | escape }}</p>
+        {%- if section.settings.cars != blank -%}
+          <ul class="home-carpets__cars">
+            {%- assign car_list = section.settings.cars | newline_to_br | split: '<br />' -%}
+            {%- for car in car_list -%}
+              {%- assign parts = car | split: '|' -%}
+              {%- assign car_name = parts[0] | strip -%}
+              {%- if car_name != blank -%}
+                <li>
+                  <span>{{ car_name | escape }}</span>
+                  {%- if parts.size > 1 -%}
+                    <span class="home-carpets__status">{{ parts[1] | strip | escape }}</span>
+                  {%- endif -%}
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    </div>
+    <ul class="home-carpets__photos" data-carpet-photos>
+      <li class="home-carpets__shot">
+        <div class="home-carpets__frame">
+          <img
+            src="{{ 'bnr34-carpet.jpg' | asset_url }}"
+            alt="BNR34 full floor moulded replacement carpet"
+            width="1024"
+            height="768"
+            loading="lazy">
+          <span class="home-carpets__label">BNR34</span>
+        </div>
+        <div class="home-carpets__point">
+          <p class="home-carpets__point-index">01</p>
+          <h3 class="home-carpets__point-title">Unavailable for a decade</h3>
+          <p class="home-carpets__point-text">Replacement carpets for the BNR34 have not been available for over a decade. BNR34, JZA80 and other cars will be readily available for restoration projects, with delivery expected in the first quarter of 2027.</p>
+        </div>
+      </li>
+      <li class="home-carpets__shot">
+        <div class="home-carpets__frame">
+          <img
+            src="{{ 'bnr34-carpet-side.jpg' | asset_url }}"
+            alt="BNR34 full floor moulded carpet from the side, showing the tunnel and footwells"
+            width="1024"
+            height="768"
+            loading="lazy">
+          <span class="home-carpets__label">BNR34</span>
+        </div>
+        <div class="home-carpets__point">
+          <p class="home-carpets__point-index">02</p>
+          <h3 class="home-carpets__point-title">Moulded to the chassis</h3>
+          <p class="home-carpets__point-text">Each set is shaped to the chassis, so the floor, tunnel and footwells are covered and fit. These are direct replacements, as 25+ year old carpets have become a wear-and-tear item.</p>
+        </div>
+      </li>
+      <li class="home-carpets__shot">
+        <div class="home-carpets__frame">
+          <img
+            src="{{ 'jza80-carpet-foam.jpg' | asset_url }}"
+            alt="JZA80 carpet underside, structured foam for insulation, sound deadening and a softer feel"
+            width="1024"
+            height="528"
+            loading="lazy">
+          <span class="home-carpets__label">JZA80</span>
+        </div>
+        <div class="home-carpets__point">
+          <p class="home-carpets__point-index">03</p>
+          <h3 class="home-carpets__point-title">Precision cut</h3>
+          <p class="home-carpets__point-text">All holes and openings for this carpet are cut with a CNC to ensure precision and accuracy for a seamless fit.</p>
+        </div>
+      </li>
+      <li class="home-carpets__shot">
+        <div class="home-carpets__frame">
+          <img
+            src="{{ 'jza80-carpet-top.jpg' | asset_url }}"
+            alt="JZA80 full floor moulded carpet, the nylon top over layers of foam and a waterproof membrane"
+            width="1024"
+            height="768"
+            loading="lazy">
+          <span class="home-carpets__label">JZA80</span>
+        </div>
+        <div class="home-carpets__point">
+          <p class="home-carpets__point-index">04</p>
+          <h3 class="home-carpets__point-title">Nylon over foam and a waterproof membrane</h3>
+          <p class="home-carpets__point-text">The finished top is nylon carpet over layers of foam and a waterproof membrane. This allows for insulation, sound deadening and a soft carpet.</p>
+        </div>
+      </li>
+    </ul>
+    <div class="home-carpets__action">
+      <a class="home-btn home-carpets__preorder" href="{{ section.settings.button_link | default: '/collections/nissan-skyline-r34?view=interior' }}">{{ section.settings.button_label | default: 'Pre-Order' | escape }}</a>
+      <p class="home-carpets__note">Delivery is expected in the first quarter of 2027.</p>
+    </div>
+  </div>
+</section>
+
+<script src="{{ 'carpet-viewer.js' | asset_url }}" type="module"></script>
+
+{% schema %}
+{
+  "name": "Carpet introduction",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "All Street" },
+    { "type": "text", "id": "banner", "label": "Coming soon banner", "default": "Coming soon" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Full floor moulded carpets" },
+    { "type": "textarea", "id": "text", "label": "Pitch" },
+    { "type": "textarea", "id": "cars", "label": "Chassis status", "info": "One per line. Name, then a vertical bar, then the status." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Pre-Order" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "Carpet introduction" }]
+}
+{% endschema %}

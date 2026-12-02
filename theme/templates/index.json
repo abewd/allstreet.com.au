@@ -9,6 +9,16 @@
  */
 {
   "sections": {
+    "carpets": {
+      "type": "home-carpets",
+      "settings": {
+        "eyebrow": "All Street",
+        "banner": "Coming soon",
+        "title": "Full floor moulded carpets",
+        "text": "All Street is making full floor moulded carpets for the collectible JDM cars we already know piece by piece. Each set is shaped to the chassis, so the floor, tunnel and footwells are covered and fit perfectly. These carpets are intended to be direct replacements, as 25+ year old carpets have become a wear-and-tear item. We are planning to launch various make and model carpets in early 2027.",
+        "cars": "R34 GTR | In Testing\nJZA80 | In Testing\nR32 | In Development\nS15/S14 | In Development\nOthers | In Development"
+      }
+    },
     "165951319202173ee0": {
       "type": "hero-video",
       "disabled": true,
@@ -547,6 +557,7 @@
   },
   "order": [
     "165951319202173ee0",
+    "carpets",
     "1661684868c032e67e",
     "16616867609b758802",
     "map",
