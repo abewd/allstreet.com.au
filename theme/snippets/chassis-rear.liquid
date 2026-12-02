@@ -1,0 +1,107 @@
+{%- comment -%}
+  Line-art rear-end illustrations.
+  Usage: {% render 'chassis-rear', code: 'r34' %}
+  Codes: r34, r33, r32, s15, supra
+{%- endcomment -%}
+{%- assign code = code | downcase | strip -%}
+{%- case code -%}
+  {%- when 'r34' -%}
+    {%- assign art_file = 'chassis-r34.png' -%}
+    {%- assign art_w = 1019 -%}
+    {%- assign art_h = 709 -%}
+  {%- when 'r33' -%}
+    {%- assign art_file = 'chassis-r33.png' -%}
+    {%- assign art_w = 892 -%}
+    {%- assign art_h = 619 -%}
+  {%- when 'r32' -%}
+    {%- assign art_file = 'chassis-r32.png' -%}
+    {%- assign art_w = 894 -%}
+    {%- assign art_h = 652 -%}
+  {%- when 's15' -%}
+    {%- assign art_file = 'chassis-s15.png' -%}
+    {%- assign art_w = 783 -%}
+    {%- assign art_h = 556 -%}
+  {%- when 'supra' -%}
+    {%- assign art_file = 'chassis-supra.png' -%}
+    {%- assign art_w = 899 -%}
+    {%- assign art_h = 623 -%}
+{%- endcase -%}
+{%- if art_file != blank -%}
+  <span class="chassis-rear chassis-rear--{{ code }}">
+    <img
+      src="{{ art_file | asset_url }}"
+      alt=""
+      width="{{ art_w }}"
+      height="{{ art_h }}"
+      loading="lazy"
+      decoding="async"
+      aria-hidden="true">
+    <span class="chassis-rear__lamps" aria-hidden="true">
+      {%- case code -%}
+        {%- when 'r34' -%}
+          <span class="chassis-rear__lamp" style="--x:12.51%;--y:37.59%;--w:10.21%;--h:14.67%"></span>
+          <span class="chassis-rear__lamp" style="--x:23.8%;--y:39.49%;--w:7.07%;--h:10.16%"></span>
+          <span class="chassis-rear__lamp" style="--x:76.1%;--y:39.49%;--w:7.07%;--h:10.16%"></span>
+          <span class="chassis-rear__lamp" style="--x:87.44%;--y:37.59%;--w:10.21%;--h:14.67%"></span>
+        {%- when 'r33' -%}
+          <span class="chassis-rear__lamp" style="--x:15.08%;--y:39.74%;--w:6.73%;--h:9.53%"></span>
+          <span class="chassis-rear__lamp" style="--x:24.83%;--y:39.74%;--w:6.73%;--h:9.53%"></span>
+          <span class="chassis-rear__lamp" style="--x:75.17%;--y:39.74%;--w:6.73%;--h:9.53%"></span>
+          <span class="chassis-rear__lamp" style="--x:84.92%;--y:39.74%;--w:6.73%;--h:9.53%"></span>
+        {%- when 'r32' -%}
+          <span class="chassis-rear__lamp" style="--x:11.35%;--y:45.86%;--w:7.61%;--h:10.43%"></span>
+          <span class="chassis-rear__lamp" style="--x:24.66%;--y:45.86%;--w:7.61%;--h:10.43%"></span>
+          <span class="chassis-rear__lamp" style="--x:74.94%;--y:45.86%;--w:7.61%;--h:10.43%"></span>
+          <span class="chassis-rear__lamp" style="--x:88.42%;--y:45.86%;--w:7.61%;--h:10.43%"></span>
+        {%- when 's15' -%}
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:10.03%;--y:43.35%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:11.62%;--y:43.44%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:13.28%;--y:43.44%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:14.88%;--y:43.53%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:16.48%;--y:43.53%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:18.07%;--y:43.53%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:19.73%;--y:43.53%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:21.46%;--y:43.53%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:23.12%;--y:43.62%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:10.03%;--y:45.77%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:11.62%;--y:45.77%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:13.28%;--y:45.86%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:14.88%;--y:45.86%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:16.54%;--y:45.86%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:18.07%;--y:45.95%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:19.8%;--y:46.04%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:21.46%;--y:46.04%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:23.12%;--y:46.04%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--wedge" style="--x:28.18%;--y:44.95%;--w:6.55%;--h:4.8%;clip-path:polygon(0% 0%, 41% 0%, 100% 100%, 7% 100%)"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--wedge" style="--x:71.82%;--y:44.95%;--w:6.55%;--h:4.8%;clip-path:polygon(59% 0%, 100% 0%, 93% 100%, 0% 100%)"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:76.95%;--y:43.53%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:78.61%;--y:43.53%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:80.27%;--y:43.53%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:81.93%;--y:43.53%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:83.52%;--y:43.53%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:85.19%;--y:43.53%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:86.85%;--y:43.53%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:88.44%;--y:43.44%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:90.1%;--y:43.35%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:76.95%;--y:46.04%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:78.61%;--y:46.04%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:80.27%;--y:46.04%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:81.93%;--y:46.04%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:83.52%;--y:45.95%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:85.12%;--y:45.86%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:86.78%;--y:45.86%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:88.44%;--y:45.77%;--w:1.25%;--h:1.75%"></span>
+          <span class="chassis-rear__lamp chassis-rear__lamp--dot" style="--x:90.04%;--y:45.77%;--w:1.25%;--h:1.75%"></span>
+        {%- when 'supra' -%}
+          <span class="chassis-rear__lamp" style="--x:17.41%;--y:39.09%;--w:4.67%;--h:6.42%"></span>
+          <span class="chassis-rear__lamp" style="--x:23.75%;--y:39%;--w:4.67%;--h:6.58%"></span>
+          <span class="chassis-rear__lamp" style="--x:29.87%;--y:39%;--w:4.67%;--h:6.58%"></span>
+          <span class="chassis-rear__lamp" style="--x:36%;--y:39.05%;--w:4.67%;--h:6.58%"></span>
+          <span class="chassis-rear__lamp" style="--x:64%;--y:39.05%;--w:4.56%;--h:6.58%"></span>
+          <span class="chassis-rear__lamp" style="--x:70.08%;--y:39%;--w:4.56%;--h:6.58%"></span>
+          <span class="chassis-rear__lamp" style="--x:76.2%;--y:39%;--w:4.56%;--h:6.58%"></span>
+          <span class="chassis-rear__lamp" style="--x:82.54%;--y:39.09%;--w:4.56%;--h:6.42%"></span>
+      {%- endcase -%}
+    </span>
+  </span>
+{%- endif -%}
